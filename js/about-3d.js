@@ -3,7 +3,6 @@ const logicStageViewport = document.querySelector(".logic-stage-viewport");
 const logicCanvas = document.querySelector("#logic-canvas");
 const fullscreenToggle = document.querySelector("#logic-fullscreen");
 const logicFallbackGrid = document.querySelector("#logic-fallback-grid");
-const logicFallbackNote = document.querySelector("#logic-fallback-note");
 const logicStageLoading = document.querySelector("#logic-stage-loading");
 const logicFallbackActions = document.querySelector("#logic-fallback-actions");
 const logicInstructions = document.querySelector("#logic-instructions");
@@ -13,18 +12,35 @@ const logicNoteDeck = document.querySelector("#logic-note-deck");
 const unlockedContent = document.querySelector("#unlocked-content");
 const noteTabs = [...document.querySelectorAll("[data-note-toggle]")];
 
-if (logicStage && logicStageViewport && logicCanvas && fullscreenToggle && logicFallbackGrid && logicFallbackNote && logicStageLoading && logicInstructions && logicStartButton && logicHelpButton && logicNoteDeck && unlockedContent) {
+if (logicStage && logicStageViewport && logicCanvas && fullscreenToggle && logicFallbackGrid && logicStageLoading && logicInstructions && logicStartButton && logicHelpButton && logicNoteDeck && unlockedContent) {
   const stagePrompt = document.querySelector("#logic-stage-prompt");
   const stageReadouts = [...document.querySelectorAll("[data-stage-gate]")];
   const gateNames = { and: "AND", or: "OR", not: "NOT" };
   const sectionByGate = { and: "education", or: "experience-skills", not: "hobbies" };
   const tabBySection = new Map(noteTabs.map((tab) => [tab.dataset.noteToggle, tab]));
+  let audioErrorReported = false;
+
+  const safelyRunLabAudio = (callback) => {
+    try {
+      callback();
+    } catch (error) {
+      if (!audioErrorReported) {
+        console.error("Optional 3D lab audio failed without interrupting the lab.", error);
+        audioErrorReported = true;
+      }
+    }
+  };
+  const setLabWalkingSound = (isWalking) => safelyRunLabAudio(() => window.portfolioSound?.setWalking?.(isWalking));
+  const disableLabAmbientSound = () => safelyRunLabAudio(() => window.portfolioSound?.disableAmbient?.());
 
   const showFallback = (error) => {
-    console.error("The 3D logic lab could not be started. The switch-card version remains available.", error);
-    logicStage.hidden = true;
+    disableLabAmbientSound();
+    setLabWalkingSound(false);
+    console.error("The 3D logic lab could not be started. The 3D stage remains visible; switch cards are available below.", error);
+    logicStage.hidden = false;
+    logicStageLoading.hidden = true;
+    logicInstructions.hidden = true;
     logicFallbackGrid.hidden = false;
-    logicFallbackNote.hidden = false;
     if (logicFallbackActions) {
       logicFallbackActions.hidden = false;
     }
@@ -48,6 +64,16 @@ if (logicStage && logicStageViewport && logicCanvas && fullscreenToggle && logic
 
   const startLogicLab = () => {
     let renderer;
+    const safelyDisposeRenderer = () => {
+      if (!renderer) {
+        return;
+      }
+      try {
+        renderer.dispose();
+      } catch (error) {
+        console.error("The 3D renderer could not be disposed cleanly.", error);
+      }
+    };
 
     try {
       const THREE = window.THREE;
@@ -905,6 +931,7 @@ if (logicStage && logicStageViewport && logicCanvas && fullscreenToggle && logic
       const showInstructions = () => {
         gameStarted = false;
         moveKeys.clear();
+        setLabWalkingSound(false);
         logicInstructions.hidden = false;
         logicStartButton.focus({ preventScroll: true });
       };
@@ -932,6 +959,7 @@ if (logicStage && logicStageViewport && logicCanvas && fullscreenToggle && logic
         }
 
         const walking = direction.lengthSq() > 0;
+        setLabWalkingSound(gameStarted && walking);
         if (walking) {
           direction.normalize();
           const speed = 3.1 * delta;
@@ -975,7 +1003,7 @@ if (logicStage && logicStageViewport && logicCanvas && fullscreenToggle && logic
           renderer.render(scene, camera);
         } catch (error) {
           window.cancelAnimationFrame(animationFrame);
-          renderer.dispose();
+          safelyDisposeRenderer();
           showFallback(error);
         }
       };
@@ -983,7 +1011,13 @@ if (logicStage && logicStageViewport && logicCanvas && fullscreenToggle && logic
       let animationFrame;
       const runFrame = () => {
         animationFrame = window.requestAnimationFrame(runFrame);
-        animate();
+        try {
+          animate();
+        } catch (error) {
+          window.cancelAnimationFrame(animationFrame);
+          safelyDisposeRenderer();
+          showFallback(error);
+        }
       };
 
       logicStage.hidden = false;
@@ -992,7 +1026,10 @@ if (logicStage && logicStageViewport && logicCanvas && fullscreenToggle && logic
       attachGameNotes();
       resizeRenderer();
       window.addEventListener("resize", resizeRenderer);
-      window.addEventListener("blur", () => moveKeys.clear());
+      window.addEventListener("blur", () => {
+        moveKeys.clear();
+        setLabWalkingSound(false);
+      });
       window.addEventListener("logic-lab:statechange", (event) => renderGateState(event.detail));
       document.addEventListener("keydown", (event) => {
         if (logicInstructions.hidden) {
@@ -1023,6 +1060,9 @@ if (logicStage && logicStageViewport && logicCanvas && fullscreenToggle && logic
       document.addEventListener("keyup", (event) => {
         if (gameStarted) {
           moveKeys.delete(event.key.toLowerCase());
+          if (moveKeys.size === 0) {
+            setLabWalkingSound(false);
+          }
         }
       });
       logicCanvas.addEventListener("pointerdown", (event) => {
@@ -1081,7 +1121,7 @@ if (logicStage && logicStageViewport && logicCanvas && fullscreenToggle && logic
       logicCanvas.addEventListener("webglcontextlost", (event) => {
         event.preventDefault();
         window.cancelAnimationFrame(animationFrame);
-        renderer.dispose();
+        safelyDisposeRenderer();
         showFallback(new Error("The browser lost the 3D lab graphics context."));
       });
 
@@ -1101,7 +1141,6 @@ if (logicStage && logicStageViewport && logicCanvas && fullscreenToggle && logic
       });
 
       logicFallbackGrid.hidden = true;
-      logicFallbackNote.hidden = true;
       if (logicFallbackActions) {
         logicFallbackActions.hidden = true;
       }
@@ -1109,28 +1148,83 @@ if (logicStage && logicStageViewport && logicCanvas && fullscreenToggle && logic
       logicStartButton.focus({ preventScroll: true });
       runFrame();
     } catch (error) {
-      if (renderer) {
-        renderer.dispose();
-      }
+      safelyDisposeRenderer();
       showFallback(error);
     }
   };
 
-  if (window.THREE) {
-    startLogicLab();
-  } else {
-    const threeScript = document.createElement("script");
-    threeScript.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
-    threeScript.async = true;
-    threeScript.crossOrigin = "anonymous";
-    threeScript.onload = () => {
+  const waitForDomReady = () => {
+    if (document.readyState !== "loading") {
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      document.addEventListener("DOMContentLoaded", resolve, { once: true });
+    });
+  };
+
+  const waitForStageDimensions = () => new Promise((resolve) => {
+    const checkDimensions = () => {
+      const { width, height } = logicStageViewport.getBoundingClientRect();
+      if (width > 0 && height > 0) {
+        resolve();
+        return;
+      }
+      window.requestAnimationFrame(checkDimensions);
+    };
+    checkDimensions();
+  });
+
+  const loadThreeScript = () => new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    const fail = (error) => {
+      script.remove();
+      reject(error);
+    };
+
+    script.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    script.onload = () => {
       if (window.THREE) {
-        startLogicLab();
+        resolve();
       } else {
-        showFallback(new Error("Three.js loaded without exposing its global API."));
+        fail(new Error("Three.js loaded without exposing its global API."));
       }
     };
-    threeScript.onerror = () => showFallback(new Error("Three.js did not load from the CDN."));
-    document.head.append(threeScript);
-  }
+    script.onerror = () => fail(new Error("Three.js did not load from the CDN."));
+    document.head.append(script);
+  });
+
+  const loadThreeWithRetry = async () => {
+    let lastError;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      if (window.THREE) {
+        return;
+      }
+      try {
+        await loadThreeScript();
+        return;
+      } catch (error) {
+        lastError = error;
+        if (attempt < 2) {
+          await new Promise((resolve) => window.setTimeout(resolve, 150 * (attempt + 1)));
+        }
+      }
+    }
+    throw lastError || new Error("Three.js could not be loaded.");
+  };
+
+  const bootLogicLab = async () => {
+    try {
+      await waitForDomReady();
+      await waitForStageDimensions();
+      await loadThreeWithRetry();
+      await waitForStageDimensions();
+      startLogicLab();
+    } catch (error) {
+      showFallback(error);
+    }
+  };
+
+  bootLogicLab();
 }

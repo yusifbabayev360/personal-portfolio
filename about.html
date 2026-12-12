@@ -6,6 +6,7 @@
   <meta name="description" content="Explore Yusif Babayev's education, experience, skills, and interests through an interactive logic-gate mini-game.">
   <title>About — Yusif Babayev</title>
   <link rel="stylesheet" href="css/styles.css">
+  <script src="js/sound.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/about-3d.js" defer></script>
 </head>
@@ -17,6 +18,7 @@
         <span class="brand-mark" aria-hidden="true">YB</span>
         <span>Yusif Babayev</span>
       </a>
+      <button class="sound-toggle" type="button" data-sound-toggle aria-label="Mute sound" aria-pressed="false">Sound: On</button>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">
         <span class="menu-toggle-label">Menu</span>
         <span class="menu-icon" aria-hidden="true"><span></span><span></span></span>
@@ -25,6 +27,7 @@
         <a href="index.html">Home</a>
         <a href="about.html" aria-current="page">About</a>
         <a href="projects.html">Projects</a>
+        <a href="contact.html">Contact</a>
       </nav>
     </div>
   </header>
@@ -61,6 +64,7 @@
               <button class="stage-action-button" id="logic-help" type="button">How to play</button>
               <button class="stage-action-button" id="reset-switches" type="button">Reset Switches</button>
               <button class="stage-action-button stage-action-primary" id="unlock-all" type="button">Unlock All</button>
+              <button class="stage-action-button" id="ambient-toggle" type="button" data-ambient-toggle aria-label="Toggle ambient music" aria-pressed="false">Music: Off</button>
             </div>
           </div>
           <p class="logic-stage-prompt" id="logic-stage-prompt" role="status" aria-live="polite">WASD / arrows to move · drag to look · E or click to interact</p>
@@ -95,7 +99,6 @@
           <button class="logic-fullscreen-toggle" id="logic-fullscreen" type="button" aria-label="Enter fullscreen mode" aria-pressed="false">Fullscreen</button>
         </div>
       </div>
-      <p class="logic-fallback-note" id="logic-fallback-note" role="status" hidden>The 3D lab is unavailable right now, but you can still use the switch cards below. You can also try refreshing the page to reload it.</p>
       <div class="logic-fallback-actions" id="logic-fallback-actions" hidden>
         <button class="button button-dark" id="fallback-unlock-all" type="button">Unlock All</button>
         <button class="button button-outline" id="fallback-reset-switches" type="button">Reset Switches</button>

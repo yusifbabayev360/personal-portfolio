@@ -37,6 +37,67 @@ if (menuButton && navigation) {
   });
 }
 
+const copyEmailButton = document.querySelector("#copy-email");
+const copyEmailStatus = document.querySelector("#copy-email-status");
+
+if (copyEmailButton && copyEmailStatus) {
+  const email = copyEmailButton.dataset.copyEmail;
+  let feedbackTimer;
+
+  const fallbackCopy = () => {
+    if (typeof document.execCommand !== "function") {
+      throw new Error("Clipboard access is unavailable in this browser.");
+    }
+
+    const temporaryInput = document.createElement("textarea");
+    temporaryInput.value = email;
+    temporaryInput.setAttribute("readonly", "");
+    temporaryInput.style.position = "fixed";
+    temporaryInput.style.top = "-1000px";
+    temporaryInput.style.opacity = "0";
+    document.body.append(temporaryInput);
+    let copied = false;
+    try {
+      temporaryInput.select();
+      copied = document.execCommand("copy");
+    } finally {
+      temporaryInput.remove();
+      copyEmailButton.focus({ preventScroll: true });
+    }
+
+    if (!copied) {
+      throw new Error("The browser could not copy the email address.");
+    }
+  };
+
+  copyEmailButton.addEventListener("click", async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(email);
+        } catch {
+          fallbackCopy();
+        }
+      } else {
+        fallbackCopy();
+      }
+
+      copyEmailButton.textContent = "Copied!";
+      copyEmailStatus.textContent = "Email copied to clipboard.";
+    } catch (error) {
+      copyEmailButton.textContent = "Copy email";
+      copyEmailStatus.textContent = "Copy unavailable. You can select the email address above.";
+      console.error("Could not copy the email address.", error);
+    }
+
+    window.clearTimeout(feedbackTimer);
+    feedbackTimer = window.setTimeout(() => {
+      copyEmailButton.textContent = "Copy email";
+      copyEmailStatus.textContent = "";
+    }, 2400);
+  });
+}
+
 const logicSwitches = [...document.querySelectorAll(".logic-switch")];
 const gateCards = [...document.querySelectorAll("[data-gate-card]")];
 
