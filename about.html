@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A little about Yusif Babayev: learning through collaboration, experimentation, code, and making things that move.">
+  <meta name="description" content="Explore Yusif Babayev's education, experience, skills, and interests through an interactive logic-gate mini-game.">
   <title>About — Yusif Babayev</title>
   <link rel="stylesheet" href="css/styles.css">
   <script src="js/main.js" defer></script>
+  <script src="js/about-3d.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -30,38 +31,234 @@
 
   <main id="main">
     <section class="page-intro page-shell" aria-labelledby="page-title">
-      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> A bit more about me</p>
-      <h1 id="page-title">I like understanding <span>how things work.</span></h1>
-      <p class="page-lede">From a line of code to a small robot, the best way for me to learn is to make something, see what happens, and improve it.</p>
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> About Yusif</p>
+      <h1 id="page-title">A little logic, a lot to <span>discover.</span></h1>
+      <p class="page-lede">I’m Yusif, a computer engineering student who likes learning by building. Step into the lab to see what I’ve studied, made, and enjoyed along the way.</p>
     </section>
 
-    <section class="about-layout page-shell" aria-label="About Yusif">
-      <div class="about-story">
-        <p class="eyebrow">The short version</p>
-        <h2>Learning out loud, one build at a time.</h2>
-        <p>I’m Yusif, a student with a growing interest in software, artificial intelligence, and engineering. I’m drawn to projects that let me move between ideas and practical experiments.</p>
-        <p>Sometimes that means working through a circuit connection; other times, it means figuring out how a robot can respond to a simple program. Both remind me that getting stuck is part of the process—and that small, careful changes can make a real difference.</p>
-        <p>I’m still exploring where these interests will take me. For now, I’m focused on staying curious, learning alongside other people, and making each project a little better than the last.</p>
-        <a class="text-link" href="projects.html">Take a look at what I’m making <span aria-hidden="true">→</span></a>
+    <section class="logic-lab page-shell" id="logic-lab" aria-label="Logic Gate Mini-Game">
+      <div class="logic-stage" id="logic-stage">
+        <div class="logic-stage-viewport">
+          <canvas id="logic-canvas" tabindex="0" role="application" aria-label="Interactive three-dimensional engineering lab" aria-describedby="logic-stage-prompt"></canvas>
+          <div class="logic-stage-loading" id="logic-stage-loading" role="status">Bringing the lab online…</div>
+          <div class="logic-instructions" id="logic-instructions" role="dialog" aria-modal="true" aria-labelledby="logic-instructions-title" aria-describedby="logic-instructions-copy" hidden>
+            <div class="logic-instructions-card">
+              <p class="eyebrow">Logic Gate Mini-Game</p>
+              <h2 id="logic-instructions-title">Welcome to the lab.</h2>
+              <p id="logic-instructions-copy">Light all three lamps to reveal my story.</p>
+              <p>Prefer not to solve the gates? Click Unlock All after pressing OK to reveal every section right away.</p>
+              <ul class="logic-rules">
+                <li><strong>AND</strong><span>Both switches must be 1.</span></li>
+                <li><strong>OR</strong><span>At least one switch must be 1.</span></li>
+                <li><strong>NOT</strong><span>The output flips its input: 0 becomes 1.</span></li>
+              </ul>
+              <p class="logic-control-help" id="logic-stage-help"><strong>Move:</strong> WASD / arrows. <strong>Look:</strong> drag the mouse. <strong>Interact:</strong> E nearby or click a switch.</p>
+              <button class="button button-dark logic-start-button" id="logic-start" type="button">OK</button>
+            </div>
+          </div>
+          <div class="logic-stage-toolbar">
+            <div class="logic-stage-actions">
+              <button class="stage-action-button" id="logic-help" type="button">How to play</button>
+              <button class="stage-action-button" id="reset-switches" type="button">Reset Switches</button>
+              <button class="stage-action-button stage-action-primary" id="unlock-all" type="button">Unlock All</button>
+            </div>
+          </div>
+          <p class="logic-stage-prompt" id="logic-stage-prompt" role="status" aria-live="polite">WASD / arrows to move · drag to look · E or click to interact</p>
+          <div class="logic-note-tabs" role="group" aria-label="Unlocked notes">
+            <button class="logic-note-tab" type="button" data-note-toggle="education" aria-controls="education" aria-expanded="false" hidden>Education</button>
+            <button class="logic-note-tab" type="button" data-note-toggle="experience-skills" aria-controls="experience-skills" aria-expanded="false" hidden>Experience &amp; Skills</button>
+            <button class="logic-note-tab" type="button" data-note-toggle="hobbies" aria-controls="hobbies" aria-expanded="false" hidden>Hobbies &amp; Interests</button>
+          </div>
+          <div class="logic-stage-readouts" aria-label="Logic station controls">
+            <div class="stage-readout" data-stage-gate="and">
+              <div class="stage-readout-heading"><strong>AND <span class="stage-led" data-stage-led aria-hidden="true"></span></strong><span data-stage-result>0 · Locked</span></div>
+              <div class="stage-readout-inputs">
+                <button class="stage-input-toggle" type="button" aria-pressed="false" aria-label="AND gate input A, 0" data-stage-input="a">A <span>0</span></button>
+                <button class="stage-input-toggle" type="button" aria-pressed="false" aria-label="AND gate input B, 0" data-stage-input="b">B <span>0</span></button>
+              </div>
+            </div>
+            <div class="stage-readout" data-stage-gate="or">
+              <div class="stage-readout-heading"><strong>OR <span class="stage-led" data-stage-led aria-hidden="true"></span></strong><span data-stage-result>0 · Locked</span></div>
+              <div class="stage-readout-inputs">
+                <button class="stage-input-toggle" type="button" aria-pressed="false" aria-label="OR gate input A, 0" data-stage-input="a">A <span>0</span></button>
+                <button class="stage-input-toggle" type="button" aria-pressed="false" aria-label="OR gate input B, 0" data-stage-input="b">B <span>0</span></button>
+              </div>
+            </div>
+            <div class="stage-readout" data-stage-gate="not">
+              <div class="stage-readout-heading"><strong>NOT <span class="stage-led" data-stage-led aria-hidden="true"></span></strong><span data-stage-result>0 · Locked</span></div>
+              <div class="stage-readout-inputs">
+                <button class="stage-input-toggle" type="button" aria-pressed="true" aria-label="NOT gate input A, 1" data-stage-input="a">A <span>1</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="logic-note-deck" id="logic-note-deck" aria-live="polite" aria-label="Unlocked information"></div>
+          <button class="logic-fullscreen-toggle" id="logic-fullscreen" type="button" aria-label="Enter fullscreen mode" aria-pressed="false">Fullscreen</button>
+        </div>
       </div>
-      <aside class="about-aside" aria-label="How I like to learn">
-        <span class="aside-mark" aria-hidden="true">“</span>
-        <p class="aside-quote">The useful part isn’t getting it right the first time. It’s noticing what to try next.</p>
-        <div class="aside-rule"></div>
-        <p class="eyebrow">A few things I value</p>
-        <ul class="value-list">
-          <li><span>01</span> Staying curious</li>
-          <li><span>02</span> Making things together</li>
-          <li><span>03</span> Learning from the process</li>
-        </ul>
-      </aside>
+      <p class="logic-fallback-note" id="logic-fallback-note" role="status" hidden>The 3D lab is unavailable right now, but you can still use the switch cards below. You can also try refreshing the page to reload it.</p>
+      <div class="logic-fallback-actions" id="logic-fallback-actions" hidden>
+        <button class="button button-dark" id="fallback-unlock-all" type="button">Unlock All</button>
+        <button class="button button-outline" id="fallback-reset-switches" type="button">Reset Switches</button>
+      </div>
+
+      <div class="logic-grid" id="logic-fallback-grid" hidden>
+        <article class="logic-card" data-gate-card="and" data-unlock-target="education" aria-labelledby="and-gate-title">
+          <div class="logic-card-header">
+            <div>
+              <p class="gate-kicker">01 / AND LOGIC</p>
+              <h3 id="and-gate-title">AND Gate</h3>
+            </div>
+            <span class="gate-status" data-gate-status>Locked</span>
+          </div>
+          <div class="circuit-diagram">
+            <div class="gate-inputs">
+              <div class="gate-input">
+                <span class="input-label">A</span>
+                <button class="logic-switch" type="button" role="switch" aria-checked="false" aria-label="AND gate input A, 0" data-input="a">
+                  <span class="switch-value">0</span>
+                </button>
+              </div>
+              <div class="gate-input">
+                <span class="input-label">B</span>
+                <button class="logic-switch" type="button" role="switch" aria-checked="false" aria-label="AND gate input B, 0" data-input="b">
+                  <span class="switch-value">0</span>
+                </button>
+              </div>
+            </div>
+            <span class="gate-symbol" aria-hidden="true">AND</span>
+            <div class="gate-output">
+              <span class="output-label">LED</span>
+              <span class="gate-led" data-gate-led aria-hidden="true"></span>
+              <strong class="gate-output-value" data-gate-output>0</strong>
+            </div>
+          </div>
+          <p class="gate-equation"><span>Logic</span><output data-gate-equation aria-live="polite">0 AND 0 = 0</output></p>
+          <p class="gate-unlocks">Unlocks <strong>Education</strong></p>
+        </article>
+
+        <article class="logic-card" data-gate-card="or" data-unlock-target="experience-skills" aria-labelledby="or-gate-title">
+          <div class="logic-card-header">
+            <div>
+              <p class="gate-kicker">02 / OR LOGIC</p>
+              <h3 id="or-gate-title">OR Gate</h3>
+            </div>
+            <span class="gate-status" data-gate-status>Locked</span>
+          </div>
+          <div class="circuit-diagram">
+            <div class="gate-inputs">
+              <div class="gate-input">
+                <span class="input-label">A</span>
+                <button class="logic-switch" type="button" role="switch" aria-checked="false" aria-label="OR gate input A, 0" data-input="a">
+                  <span class="switch-value">0</span>
+                </button>
+              </div>
+              <div class="gate-input">
+                <span class="input-label">B</span>
+                <button class="logic-switch" type="button" role="switch" aria-checked="false" aria-label="OR gate input B, 0" data-input="b">
+                  <span class="switch-value">0</span>
+                </button>
+              </div>
+            </div>
+            <span class="gate-symbol" aria-hidden="true">OR</span>
+            <div class="gate-output">
+              <span class="output-label">LED</span>
+              <span class="gate-led" data-gate-led aria-hidden="true"></span>
+              <strong class="gate-output-value" data-gate-output>0</strong>
+            </div>
+          </div>
+          <p class="gate-equation"><span>Logic</span><output data-gate-equation aria-live="polite">0 OR 0 = 0</output></p>
+          <p class="gate-unlocks">Unlocks <strong>Experience &amp; Skills</strong></p>
+        </article>
+
+        <article class="logic-card" data-gate-card="not" data-unlock-target="hobbies" aria-labelledby="not-gate-title">
+          <div class="logic-card-header">
+            <div>
+              <p class="gate-kicker">03 / NOT LOGIC</p>
+              <h3 id="not-gate-title">NOT Gate</h3>
+            </div>
+            <span class="gate-status" data-gate-status>Locked</span>
+          </div>
+          <div class="circuit-diagram">
+            <div class="gate-inputs">
+              <div class="gate-input">
+                <span class="input-label">A</span>
+                <button class="logic-switch" type="button" role="switch" aria-checked="true" aria-label="NOT gate input A, 1" data-input="a">
+                  <span class="switch-value">1</span>
+                </button>
+              </div>
+            </div>
+            <span class="gate-symbol" aria-hidden="true">NOT</span>
+            <div class="gate-output">
+              <span class="output-label">LED</span>
+              <span class="gate-led" data-gate-led aria-hidden="true"></span>
+              <strong class="gate-output-value" data-gate-output>0</strong>
+            </div>
+          </div>
+          <p class="gate-equation"><span>Logic</span><output data-gate-equation aria-live="polite">NOT 1 = 0</output></p>
+          <p class="gate-unlocks">Unlocks <strong>Hobbies &amp; Interests</strong></p>
+        </article>
+      </div>
     </section>
 
-    <section class="about-bottom page-shell">
-      <p class="eyebrow">Currently exploring</p>
-      <h2>Code, circuits, and the space between them.</h2>
-      <p>These are the threads connecting the projects on this site—and the questions I’m excited to keep following.</p>
+    <div id="unlocked-content">
+    <section class="unlocked-section page-shell" id="education" aria-labelledby="education-title" hidden>
+      <div class="unlocked-heading">
+        <p class="eyebrow">Unlocked with the AND Gate</p>
+        <h2 id="education-title">Education</h2>
+      </div>
+      <div class="education-list">
+        <article class="education-card">
+          <p class="education-date">2025 – Present</p>
+          <h3>ADA University</h3>
+          <p>B.Sc. in Computer Engineering — Second Year Student. Completed the Intensive English Program in my first year.</p>
+        </article>
+        <article class="education-card">
+          <p class="education-date">Grades 9–11</p>
+          <h3>Physics, Mathematics and Informatics Lyceum (FRİTL), Baku</h3>
+          <p>Focused on Physics, Mathematics, and Informatics.</p>
+        </article>
+        <article class="education-card">
+          <p class="education-date">Grades 1–8</p>
+          <h3>Musaküçə Village Secondary School named after Fayaddin Khanjanov, Masallı</h3>
+          <p>General secondary school education.</p>
+        </article>
+      </div>
     </section>
+
+    <section class="unlocked-section page-shell" id="experience-skills" aria-labelledby="experience-skills-title" hidden>
+      <div class="unlocked-heading">
+        <p class="eyebrow">Unlocked with the OR Gate</p>
+        <h2 id="experience-skills-title">Experience &amp; Skills</h2>
+      </div>
+      <div class="experience-skills-grid">
+        <article class="info-card">
+          <p class="eyebrow">01 / Experience</p>
+          <h3>Learning by contributing and building</h3>
+          <p>Last year, I volunteered at the English Olympiad held at ADA University. I also enjoy working on hands-on projects with a team.</p>
+          <a class="text-link" href="projects.html">Explore my projects <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="info-card">
+          <p class="eyebrow">02 / Skills</p>
+          <h3>Tools and languages</h3>
+          <ul class="skills-list">
+            <li><span>Programming</span><strong>Intermediate Python</strong></li>
+            <li><span>Languages</span><strong>Azerbaijani, English, Turkish</strong></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="unlocked-section page-shell" id="hobbies" aria-labelledby="hobbies-title" hidden>
+      <div class="unlocked-heading">
+        <p class="eyebrow">Unlocked with the NOT Gate</p>
+        <h2 id="hobbies-title">Hobbies &amp; Interests</h2>
+      </div>
+      <div class="hobbies-copy">
+        <p>I enjoy playing and watching football, and I'm a die-hard Arsenal supporter with Declan Rice as my favorite player. Away from the pitch, I play mobile games, especially Clash Royale where I'm ranked in Azerbaijan. I'm also into chess, though I'm not that good at it. I also love watching movies and logging what I watch on Letterboxd, a social platform for film lovers, where you can check out my profile and add me as a friend.</p>
+        <a class="text-link" href="https://boxd.it/k1hKN" target="_blank" rel="noopener noreferrer">Find me on Letterboxd <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+    </div>
   </main>
 
   <footer class="site-footer">
